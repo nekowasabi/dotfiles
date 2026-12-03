@@ -6,6 +6,8 @@
     visibility: collapse !important;
 }
 
-#sidebar-box[sidebarcommand="treestyletab_piro_sakura_ne_jp-sidebar-action"] #sidebar-header {
-  display: none;
+/* !important: userChrome is a user sheet, so Firefox's own display rule wins without it */
+/* sidebar.revamp draws the title in #sidebar-panel-header instead of #sidebar-header */
+#sidebar-box[sidebarcommand^="treestyletab"] :is(#sidebar-header, #sidebar-panel-header) {
+  display: none !important;
 }
