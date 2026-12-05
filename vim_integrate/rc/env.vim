@@ -74,7 +74,7 @@ endfunction
 
 function! g:IsMacNeovimInWezterm() abort
   " if g:IsMacNeovim() && index(v:argv, '/Users/takets/wezterm') >= 0
-  if g:IsMacNeovim() && $PC == 'private'
+  if g:IsMacNeovim() && ($PC == 'private' || $PC == 'studio')
     return v:true
   else
     return v:false
