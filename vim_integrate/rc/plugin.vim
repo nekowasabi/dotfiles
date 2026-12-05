@@ -61,10 +61,11 @@ endfor
 " }}}1
 
 " init {{{1
-if empty(g:GetAutoloadPath() . 'plug.vim')
-  silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs
-        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-  autocmd VimEnter * PlugInstall | source $MYVIMRC
+" glob() is required: empty() on a path string is always false
+let s:plug_path = stdpath('config') . '/autoload/plug.vim'
+if empty(glob(s:plug_path))
+  execute 'silent !curl -fLo ' . shellescape(s:plug_path) . ' --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
 endif
 " }}}1
 
