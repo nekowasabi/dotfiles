@@ -7,7 +7,7 @@ case "$PC" in
   work)
     [[ -d "$HOME/.brv-cli/lib/bin" ]] && export PATH="$HOME/.brv-cli/lib/bin:$PATH"
     ;;
-  wsl|private)
+  wsl|private|studio)
     [[ -d "$HOME/.brv-cli/bin" ]] && export PATH="$HOME/.brv-cli/bin:$PATH"
 
     # Why: brv の LLM プロバイダは Ollama (127.0.0.1:11434) で、未起動だと
