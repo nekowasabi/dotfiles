@@ -162,6 +162,22 @@ if g:IsMacNeovimInWork()
   set ambiwidth=single
 endif
 
+" Why: SSH 先では pbcopy 等が接続先のクリップボードに書くため、OSC 52 で手元の端末へ送る。
+"      貼り付けは OSC 52 の問い合わせに答えない端末で待たされるので、無名レジスタから返す。
+if !empty($SSH_TTY)
+lua << EOF
+local osc52 = require('vim.ui.clipboard.osc52')
+local function paste()
+  return { vim.fn.split(vim.fn.getreg('"'), '\n'), vim.fn.getregtype('"') }
+end
+vim.g.clipboard = {
+  name = 'OSC 52 (copy only)',
+  copy = { ['+'] = osc52.copy('+'), ['*'] = osc52.copy('*') },
+  paste = { ['+'] = paste, ['*'] = paste },
+}
+EOF
+endif
+
 if g:IsWindowsGvim()
 	" IME 制御（gvim用）
 	set iminsert=0
