@@ -15,3 +15,7 @@ __pycache__/
 
 # agent checkpoint cache
 zsh/.agents/
+
+# git worktree と監査ログ
+.worktree/
+.audit/

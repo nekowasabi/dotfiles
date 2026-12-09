@@ -48,6 +48,23 @@ alias c="MAX_THINKING_TOKENS=63999 claude --model opus --effort medium --dangero
 
 alias cx="ulimit -n 8192; codex --dangerously-bypass-approvals-and-sandbox  --dangerously-bypass-hook-trust "
 
+# herdr（hc）経由で立てる版。c はローカルのまま。Studio 以外では ssh で Studio の hr.sh を呼ぶ。
+# hrc=Claude Code / hrx=Codex / hro=opencode / hrg=Grok Build / hra=agy。hra attach <端末名> で入り直す。
+hr() {
+  local studio=${HR_HOST:-mac-studio}
+  if [[ ${HOST%%.*} == $studio ]]; then
+    sh "${DOTFILES_ZSH:-$HOME/repos/dotfiles/zsh}/../herdr/hr.sh" "$@"
+  else
+    # shortcut: 手元の cwd は Studio に無いことが多いので、Studio の $HOME で立てる。
+    ssh -t $studio HR_ORIGIN=${HOST%%.*} HR_CWD=\$HOME sh repos/dotfiles/herdr/hr.sh ${(q)@}
+  fi
+}
+alias hrc="hr claude"
+alias hrx="hr codex"
+alias hro="hr opencode"
+alias hrg="hr grok"
+alias hra="hr agy"
+
 cz() {
   ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic" ANTHROPIC_AUTH_TOKEN="${Z_API_KEY}" ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-5-turbo" ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5.1" ANTHROPIC_DEFAULT_OPUS_MODEL="glm-5.1" claude --dangerously-skip-permissions "$@"
 }
