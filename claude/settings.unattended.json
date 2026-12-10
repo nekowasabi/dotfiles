@@ -31,7 +31,9 @@
       "Bash(bun run check:*)",
       "Bash(kb query:*)",
       "Bash(kb graph:*)",
-      "Bash(kb capture --help)"
+      "Bash(kb capture --help)",
+      "Bash(kb capture:*)",
+      "Bash(kb index)"
     ],
     "deny": [
       "Read(~/.env*)",
