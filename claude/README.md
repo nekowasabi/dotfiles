@@ -13,6 +13,7 @@ claude -p --settings <このリポジトリ>/claude/settings.unattended.json "<�
 - 入れる: 読み取り専用のコマンド。`bun run check` は package.json 次第で書き込めるが、検査用として入れる。
 - 入れない: 書き込み、削除、push、外部送信。同じコマンドに書き込みの形があって分けられないもの（`sed`、`git branch` の任意の引数など）も入れない。
 - `find` は、`-exec` や `-delete` の付いた形を前方一致の許可では通さない仕様なので入れる。
+- `deny` に入れる: `.env` 系、SSH の鍵、`.pem` と `.key`、各ツールの認証ファイルの読み取り。許可したコマンドに付く書き込みのオプション。
 - `deny` は `allow` より先に判定される（[公式ドキュメント](https://code.claude.com/docs/en/permissions)。実機では未確認）。
 
 ## 無人実行で拒否されたコマンド（2026-12-05 〜 12-10）
@@ -46,7 +47,7 @@ claude -p --settings <このリポジトリ>/claude/settings.unattended.json "<�
 | `inject`・`emit` | 入れない | フック用。無人実行での拒否が無い |
 | `search` | 入れない | 存在しないサブコマンド |
 
-`kb capture` は拒否のままなので、無人での知見の保存は、この設定では完了しない。
+`kb` を絶対パスで呼ぶ形は、許可に当たらない（無人実行の拒否のうち 11 件）。`kb capture` は拒否のままなので、無人での知見の保存は、この設定では完了しない。
 
 ## 限界
 
