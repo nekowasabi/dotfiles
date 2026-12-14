@@ -93,6 +93,26 @@ return {
   enable_tab_bar = true,
 	disable_default_key_bindings = true,
   window_decorations = 'RESIZE',
+  mouse_bindings = {
+    -- Keep tmux from receiving a press without its release.
+    {
+      event = { Down = { streak = 1, button = 'Left' } },
+      mods = 'CMD',
+      mouse_reporting = true,
+      action = wezterm.action.Nop,
+    },
+    {
+      event = { Up = { streak = 1, button = 'Left' } },
+      mods = 'CMD',
+      mouse_reporting = true,
+      action = wezterm.action.OpenLinkAtMouseCursor,
+    },
+    {
+      event = { Up = { streak = 1, button = 'Left' } },
+      mods = 'CMD',
+      action = wezterm.action.OpenLinkAtMouseCursor,
+    },
+  },
   keys = {
     { key = 'v', mods = 'CMD', action=wezterm.action{PasteFrom="Clipboard"}},
     {
