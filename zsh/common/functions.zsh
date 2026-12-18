@@ -165,5 +165,15 @@ alias g='ghq_cd'
 alias gf='ghq_fd'
 alias gr='ghq_rg'
 
+# zsh の設定と環境変数を、tmux の全ペインで最新にする（各ペインを新しい zsh に置き換える）
+# Why: claude や nvim が動いているペインに打ち込むと入力として渡るため、プロンプト待ちの zsh だけに送る
+reload-shells() {
+  local pane cmd
+  tmux list-panes -a -F '#{pane_id} #{pane_current_command}' 2>/dev/null | while read -r pane cmd; do
+    [[ $cmd == zsh && $pane != "$TMUX_PANE" ]] && tmux send-keys -t "$pane" C-c 'exec zsh' Enter
+  done
+  exec zsh
+}
+
 # migemo 補完（zeno.zsh より後に読む必要があるためここから source する）
 source "${0:A:h}/migemo.zsh"
