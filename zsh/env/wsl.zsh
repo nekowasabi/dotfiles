@@ -51,3 +51,20 @@ export PATH="$HOME/.brv-cli/bin:$PATH"
 # Why: Instead of linuxbrew `/home/linuxbrew/.linuxbrew/bin/grok` (stable),
 # prepend `~/.grok/bin` so `grok update --alpha` is the binary that runs.
 [[ -d "$HOME/.grok/bin" ]] && export PATH="$HOME/.grok/bin:$PATH"
+
+# Windows 側の PATH (/mnt/*) を使うものだけに絞る
+# Why: WSL は Windows の PATH (40項目以上) を自動で足す。/mnt/c は 9P 経由で遅く、
+# 存在しないコマンドを1回探すだけで約120msかかっていた。fast-syntax-highlighting は
+# 1文字打つごとに打ちかけの単語をコマンド検索するため、入力が引っかかる原因になっていた。
+# 使う Windows コマンドのフォルダーだけ残すと、検索は約5msで済む。
+# 外したフォルダーのコマンドもフルパスなら実行できる（例: /mnt/c/.../foo.exe）。
+typeset -U path
+() {
+  local -a keep=(
+    /mnt/c/Windows/system32                         # clip.exe, cmd.exe, wsl.exe
+    /mnt/c/Windows                                  # explorer.exe
+    /mnt/c/Windows/System32/WindowsPowerShell/v1.0  # powershell.exe
+    /mnt/c/tools/vim/vim90/bin                      # win32yank.exe (Neovim のクリップボード)
+  )
+  path=(${path:#/mnt/*} ${^keep}(N/))
+}
