@@ -19,13 +19,17 @@ colors
 # =========================
 # Completion
 # =========================
+_zsh_cache_is_fresh() {
+  # Why: Without extendedglob, [[ -n ...(#q...) ]] tests a literal string.
+  setopt localoptions extendedglob
+  [[ -s $1 && -n "$1"(#qN.mh-24) ]]
+}
+
 autoload -Uz compinit
-# Why: compinit -u は毎回フルスキャン(302ms)。-C はキャッシュ(.zcompdump)利用で高速化。
-# 24時間以上古い場合のみフルスキャンし、それ以外はキャッシュを使う。
-if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
-  compinit
-else
+if _zsh_cache_is_fresh "${ZDOTDIR:-$HOME}/.zcompdump"; then
   compinit -C
+else
+  compinit
 fi
 
 # =========================
@@ -121,7 +125,7 @@ zinit cdreplay
 # Why: eval "$(git wt --init zsh)" は毎回サブプロセス起動(34ms)。
 # キャッシュファイルに保存し source で読み込むことで起動コストをほぼゼロにする。
 _git_wt_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/git-wt-init.zsh"
-if [[ ! -f "$_git_wt_cache" ]] || [[ -n "$_git_wt_cache"(#qN.mh+24) ]]; then
+if ! _zsh_cache_is_fresh "$_git_wt_cache"; then
   mkdir -p "${_git_wt_cache:h}"
   git wt --init zsh > "$_git_wt_cache" 2>/dev/null
 fi
