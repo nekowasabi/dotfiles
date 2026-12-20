@@ -1,4 +1,7 @@
 # WSL environment specific settings
+# Guard: private.zsh と同じ形。二重読み込みで precmd フックが重複登録されるのを防ぐ
+[[ -n $_WSL_ZSH_LOADED ]] && return
+_WSL_ZSH_LOADED=1
 
 export PC="wsl"
 
@@ -6,13 +9,25 @@ export PC="wsl"
 [ -f "$HOME/.zshenv.local" ] && source "$HOME/.zshenv.local"
 
 # dotenvx による機密情報の復号と読み込み
-if command -v dotenvx &> /dev/null && [ -f "$HOME/.env.zsh" ]; then
-  # シンボリックリンクを解決して実体パスを使用
-  # --all を削除（.envファイルの変数のみを取得）
-  local env_file="$(readlink -f "$HOME/.env.zsh" 2>/dev/null || echo "$HOME/.env.zsh")"
+# シンボリックリンクを解決して実体パスを使用
+_env_zsh_file="$(readlink -f "$HOME/.env.zsh" 2>/dev/null || echo "$HOME/.env.zsh")"
+zmodload -F zsh/stat b:zstat
+_env_zsh_load() {
+  command -v dotenvx &> /dev/null && [ -f "$_env_zsh_file" ] || return 0
   # shellフォーマットで取得してexport（子プロセスに継承されるようにする）
-  eval "export $(dotenvx get --format shell -f "$env_file" 2>/dev/null || true)"
-fi
+  local vars="$(dotenvx get --format shell -f "$_env_zsh_file" 2>/dev/null)"
+  # Why: 空まま export を eval すると全変数を表示してしまう
+  [ -n "$vars" ] && eval "export $vars"
+  _env_zsh_mtime="$(zstat +mtime "$_env_zsh_file" 2>/dev/null)"
+}
+# Why: 起動後に git pull で .env.zsh が更新されても、開いているシェル（tmux の全ペイン）が次のプロンプトで読み直す
+# shortcut: .env.zsh から消した変数は unset しない。消したときは reload-shells で作り直す
+_env_zsh_precmd() {
+  [[ "$(zstat +mtime "$_env_zsh_file" 2>/dev/null)" == "$_env_zsh_mtime" ]] || _env_zsh_load
+}
+_env_zsh_load
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _env_zsh_precmd
 
 # SSH Agent設定
 # SSH_AUTH_SOCKが設定されていない場合、エージェントを起動
