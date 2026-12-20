@@ -10,13 +10,15 @@ HISTORY_FILTER_KEYWORDS=(
 )
 
 function select-history() {
-    local hist
-    hist=$(history -n -r 1)
-    if (( ${#HISTORY_FILTER_KEYWORDS[@]} > 0 )); then
-        local pattern="${(j:|:)HISTORY_FILTER_KEYWORDS}"
-        hist=$(echo "$hist" | grep -vE "$pattern")
-    fi
-    BUFFER=$(echo "$hist" | fzf --no-sort +m --query "$LBUFFER" --prompt="History > ")
+    local selected
+    selected=$(
+        if (( ${#HISTORY_FILTER_KEYWORDS[@]} )); then
+            history -n -r 1 | grep -vE -- "${(j:|:)HISTORY_FILTER_KEYWORDS}"
+        else
+            history -n -r 1
+        fi | fzf --no-sort +m --query "$LBUFFER" --prompt="History > "
+    ) || return
+    BUFFER=$selected
     CURSOR=$#BUFFER
 }
 zle -N select-history

@@ -67,6 +67,8 @@ zinit load junegunn/fzf
 # zsh-autosuggestions configuration
 # Enable async suggestions for better performance
 ZSH_AUTOSUGGEST_USE_ASYNC=1
+# Why: All configured widgets are loaded before the first autosuggest binding.
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
 # fast-syntax-highlighting theme configuration
 function set_fast_theme() {

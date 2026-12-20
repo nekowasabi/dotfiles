@@ -23,7 +23,9 @@ _env_zsh_load() {
 # Why: 起動後に git pull で .env.zsh が更新されても、開いているシェル（tmux の全ペイン）が次のプロンプトで読み直す
 # shortcut: .env.zsh から消した変数は unset しない。消したときは reload-shells で作り直す
 _env_zsh_precmd() {
-  [[ "$(zstat +mtime "$_env_zsh_file" 2>/dev/null)" == "$_env_zsh_mtime" ]] || _env_zsh_load
+  local -a mtime
+  zstat -A mtime +mtime "$_env_zsh_file" 2>/dev/null || return 0
+  [[ $mtime[1] == "$_env_zsh_mtime" ]] || _env_zsh_load
 }
 _env_zsh_load
 autoload -Uz add-zsh-hook
