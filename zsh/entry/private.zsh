@@ -1,1 +1,1 @@
-/nix/store/a51fadq5ni1nqb1nywqa415j9byxdsxw-home-manager-files/.zshrc
+/nix/store/m3kq524dv1856x1fjcxxss13hkn6hwnr-home-manager-files/.zshrc
