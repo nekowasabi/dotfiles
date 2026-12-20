@@ -42,6 +42,7 @@ proc see {token} {
     expect {
         -exact "\033\[6n" {send -- "\033\[1;1R"; exp_continue -continue_timer}
         -exact $token {return}
+        -re {get(\x1b\[[0-9;]*m)+/} {if {$token eq "get/"} {return}; exp_continue -continue_timer}
         timeout {error "timeout: $token"}
         eof {error "early EOF: $token"}
     }

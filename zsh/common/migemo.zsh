@@ -2,7 +2,7 @@
 # migemo-completion: ローマ字入力から日本語ファイル名を補完する ZLE ウィジェット
 # https://github.com/takets/zsh-migemo-completion
 #
-# Tab (^i) は zeno-completion が握ったまま。zeno が候補を出せなかったときだけ
+# 通常の cd パス補完を除き、zeno が候補を出せなかったときだけ
 # ZENO_COMPLETION_FALLBACK 経由でこのウィジェットが呼ばれ、migemo でも候補が
 # 無ければ標準の expand-or-complete へ落ちる三段構え。
 #

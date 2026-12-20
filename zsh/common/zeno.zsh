@@ -45,7 +45,21 @@ if [[ -n $ZENO_ENABLE ]]; then
 
   bindkey '^u'  zeno-auto-snippet
   bindkey '^o' zeno-auto-snippet-and-accept-line
-  bindkey '^i' zeno-completion
+  # Why: Literal cd paths need neither the Zeno server nor a Migemo dictionary.
+  complete-or-zeno() {
+    setopt localoptions extendedglob
+    local prefix=${LBUFFER#cd }
+    if [[ $LBUFFER == 'cd '* && -z $RBUFFER && $prefix == */* && $prefix != *[[:space:]]* ]]; then
+      prefix=${prefix/#\~\//$HOME/}
+      if [[ -n "$prefix"*(#qN-/Y1) ]]; then
+        zle expand-or-complete
+        return
+      fi
+    fi
+    zle zeno-completion
+  }
+  zle -N complete-or-zeno
+  bindkey '^i' complete-or-zeno
   bindkey '^x^s' zeno-insert-snippet
   export ZENO_COMPLETION_FALLBACK=expand-or-complete
 
