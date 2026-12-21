@@ -23,6 +23,7 @@ source_if_exists "$DOTFILES_ZSH/common/zeno.zsh"
 source_if_exists "$DOTFILES_ZSH/common/functions.zsh"
 source_if_exists "$DOTFILES_ZSH/common/aliases.zsh"
 source_if_exists "$DOTFILES_ZSH/common/bookmark.zsh"
+source_if_exists "$DOTFILES_ZSH/common/herdr.zsh"
 source_if_exists "$DOTFILES_ZSH/platform/mac.zsh"
 source_if_exists "$DOTFILES_ZSH/env/studio.zsh"
 # <<< studio-managed-zsh <<<

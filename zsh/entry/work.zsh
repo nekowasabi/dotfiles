@@ -15,6 +15,7 @@ source "$DOTFILES_ZSH/common/zeno.zsh"
 source "$DOTFILES_ZSH/common/functions.zsh"
 source "$DOTFILES_ZSH/common/aliases.zsh"
 source "$DOTFILES_ZSH/common/bookmark.zsh"
+source "$DOTFILES_ZSH/common/herdr.zsh"
 
 # ============================================================
 # Platform-specific settings (macOS)
