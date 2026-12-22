@@ -48,6 +48,8 @@ alias c="MAX_THINKING_TOKENS=63999 claude --model opus --effort medium --dangero
 
 alias cx="ulimit -n 8192; codex --dangerously-bypass-approvals-and-sandbox  --dangerously-bypass-hook-trust "
 
+alias ag="agy --dangerously-skip-permissions"
+
 # herdr（hc）経由で立てる版。c はローカルのまま。Studio 以外では ssh で Studio の hr.sh を呼ぶ。
 # hrc=Claude Code / hrx=Codex / hro=opencode / hrg=Grok Build / hra=agy。hra attach <端末名> で入り直す。
 hr() {
@@ -65,13 +67,6 @@ alias hro="hr opencode"
 alias hrg="hr grok"
 alias hra="hr agy"
 
-cz() {
-  ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic" ANTHROPIC_AUTH_TOKEN="${Z_API_KEY}" ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-5-turbo" ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5.1" ANTHROPIC_DEFAULT_OPUS_MODEL="glm-5.1" claude --dangerously-skip-permissions "$@"
-}
-
-co() {
-  ANTHROPIC_BASE_URL="https://ollama.com" ANTHROPIC_AUTH_TOKEN="${OLLAMA_AUTH_TOKEN}" ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4-flash:cloud" ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-flash:cloud" ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro:cloud" claude --dangerously-skip-permissions
-}
 
 # ============================================
 # zoxide (directory jumper)
