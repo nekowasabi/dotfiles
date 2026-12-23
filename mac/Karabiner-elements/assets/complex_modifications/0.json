@@ -35,6 +35,12 @@
           ],
           "to_if_alone": [
             {
+              "set_variable": {
+                "name": "alfred_active",
+                "value": 0
+              }
+            },
+            {
               "key_code": "escape"
             },
             {
@@ -99,6 +105,12 @@
             }
           ],
           "to_if_alone": [
+            {
+              "set_variable": {
+                "name": "alfred_active",
+                "value": 0
+              }
+            },
             {
               "key_code": "return_or_enter"
             }
@@ -494,6 +506,12 @@
           },
           "to": [
             {
+              "set_variable": {
+                "name": "alfred_active",
+                "value": 0
+              }
+            },
+            {
               "key_code": "escape"
             },
             {
@@ -630,6 +648,12 @@
             }
           },
           "to": [
+            {
+              "set_variable": {
+                "name": "alfred_active",
+                "value": 0
+              }
+            },
             {
               "key_code": "lang2"
             },

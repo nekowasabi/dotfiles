@@ -43,6 +43,12 @@
                 ],
                 "to_if_alone": [
                   {
+                    "set_variable": {
+                      "name": "alfred_active",
+                      "value": 0
+                    }
+                  },
+                  {
                     "key_code": "escape"
                   },
                   {
@@ -111,6 +117,12 @@
                   }
                 ],
                 "to_if_alone": [
+                  {
+                    "set_variable": {
+                      "name": "alfred_active",
+                      "value": 0
+                    }
+                  },
                   {
                     "key_code": "return_or_enter"
                   }
@@ -506,6 +518,12 @@
                 },
                 "to": [
                   {
+                    "set_variable": {
+                      "name": "alfred_active",
+                      "value": 0
+                    }
+                  },
+                  {
                     "key_code": "escape"
                   },
                   {
@@ -642,6 +660,12 @@
                   }
                 },
                 "to": [
+                  {
+                    "set_variable": {
+                      "name": "alfred_active",
+                      "value": 0
+                    }
+                  },
                   {
                     "key_code": "lang2"
                   },
@@ -30372,12 +30396,12 @@
               },
               {
                 "type": "basic",
-                "description": "Alfred中: ; → Enter、変数リセット（設定画面以外）",
+                "description": "Alfred中: ; → Enter、変数リセット（設定画面以外、Shift+; などは対象外）",
                 "from": {
                   "key_code": "semicolon",
                   "modifiers": {
                     "optional": [
-                      "any"
+                      "caps_lock"
                     ]
                   }
                 },
@@ -30408,13 +30432,19 @@
               },
               {
                 "type": "basic",
-                "description": "Alfred中: Escape → 変数リセットなし（候補ナビゲーション後に入力欄へ戻っても@が使えるよう対応）",
+                "description": "Alfred中: Escape → 変数リセット（閉じた後の ; が Enter になるのを防ぐ）",
                 "from": {
                   "key_code": "escape"
                 },
                 "to": [
                   {
                     "key_code": "escape"
+                  },
+                  {
+                    "set_variable": {
+                      "name": "alfred_active",
+                      "value": 0
+                    }
                   }
                 ],
                 "conditions": [
@@ -30427,13 +30457,19 @@
               },
               {
                 "type": "basic",
-                "description": "Alfred中: Enter → パススルー（ナビゲーション対応、変数リセットなし）",
+                "description": "Alfred中: Enter → 変数リセット（閉じた後の ; が Enter になるのを防ぐ）",
                 "from": {
                   "key_code": "return_or_enter"
                 },
                 "to": [
                   {
                     "key_code": "return_or_enter"
+                  },
+                  {
+                    "set_variable": {
+                      "name": "alfred_active",
+                      "value": 0
+                    }
                   }
                 ],
                 "conditions": [
