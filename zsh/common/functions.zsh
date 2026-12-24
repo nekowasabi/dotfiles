@@ -151,9 +151,11 @@ function ghq_rg() {
 
 # ghqリポジトリ + ~/works 直下を選択して cd で移動する
 # Why: ghq list（相対パス）に ~/works を混ぜるとルート解決が破綻するため、-p の絶対パスに統一
+# Why: ~/works が ghq.root にもあると両方から同じパスが出るため、順序を保って重複を除く
 function ghq_cd() {
   local dir=$( { ghq list -p; find ~/works -mindepth 1 -maxdepth 1 -type d 2>/dev/null } | \
     sed -e "s|^${HOME}|~|" | \
+    awk '!seen[$0]++' | \
     fzf --preview "eza --tree --level=2 --color=always \$(eval echo {})")
   [[ -z "$dir" ]] && return
 
