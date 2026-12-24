@@ -167,12 +167,28 @@ alias g='ghq_cd'
 alias gf='ghq_fd'
 alias gr='ghq_rg'
 
-# zsh の設定と環境変数を、tmux の全ペインで最新にする（各ペインを新しい zsh に置き換える）
-# Why: claude や nvim が動いているペインに打ち込むと入力として渡るため、プロンプト待ちの zsh だけに送る
+# zsh の設定と環境変数を、ps で見える自分の全 zsh で最新にする（各 zsh が自分を新しい zsh に置き換える）
+# Why: SIGURG は既定で無視されるため、この trap を読んでいない zsh（スクリプト等）に届いても終了しない
+typeset -gi _reload_shell_pending=0
+TRAPURG() {
+  # プラグインが fork した子プロセスは置き換えない
+  (( ZSH_SUBSHELL )) || [[ $sysparams[pid] != $$ ]] && return 0
+  # コマンドやウィジェットの実行中は中断せず、次のプロンプトで置き換える
+  # Why: $WIDGET は待機中も直前の値が残るので、呼び出しの深さで判定する
+  if zle && (( ${#zsh_eval_context} == 1 )); then
+    zle -I # 端末設定を行編集前の状態に戻す
+    exec zsh
+  fi
+  _reload_shell_pending=1
+}
+_reload_shell_if_pending() { (( _reload_shell_pending )) && exec zsh; return 0 }
+zmodload zsh/system
+add-zsh-hook precmd _reload_shell_if_pending
+
 reload-shells() {
-  local pane cmd
-  tmux list-panes -a -F '#{pane_id} #{pane_current_command}' 2>/dev/null | while read -r pane cmd; do
-    [[ $cmd == zsh && $pane != "$TMUX_PANE" ]] && tmux send-keys -t "$pane" C-c 'exec zsh' Enter
+  local pid comm
+  ps -u "$UID" -o pid=,comm= | while read -r pid comm; do
+    [[ ${comm##*/} == (-|)zsh && $pid != $$ ]] && kill -URG "$pid" 2>/dev/null
   done
   exec zsh
 }
