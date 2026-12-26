@@ -3,8 +3,8 @@ local wezterm = require("wezterm")
 local wsl_domains = wezterm.default_wsl_domains()
 
 for idx, dom in ipairs(wsl_domains) do
-  if dom.name == "WSL:Ubuntu" then
-    dom.default_prog = {"zsh"}
+  if dom.name == "WSL:Ubuntu-24.04" then
+    dom.default_prog = {"/home/takets/.nix-profile/bin/zsh", "-l"}
   end
 end
 
@@ -14,7 +14,7 @@ solarized.cursor_bg = "red"
 return {
   wsl_domains = wsl_domains,
   default_cwd = "/home/takets",
-  default_prog = {"wsl.exe", "--distribution", "Ubuntu", "--exec", "/home/linuxbrew/.linuxbrew/bin/zsh", "-l"},
+  default_prog = {"wsl.exe", "--distribution", "Ubuntu-24.04", "--cd", "~", "--exec", "/home/takets/.nix-profile/bin/zsh", "-l"},
   font = wezterm.font("RuikaMono NF"),
   font_size = 16,
   color_schemes = {
