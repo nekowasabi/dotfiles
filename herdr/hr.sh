@@ -45,4 +45,9 @@ origin=$(printf %s "${HR_ORIGIN:-$(hostname -s)}" | tr 'A-Z.' 'a-z-' | tr -cd 'a
 name="hr-$agent-$origin-$$"
 hc run --bg --rm --no-parent --name "$name" --label seat=hand --label origin="$origin" --label agent="$agent" \
   --cwd "${HR_CWD:-$PWD}" -- "$@" >/dev/null
+# Herdr App は herdr.space / herdr.tab ラベルの付いた端末だけを出す。見るだけの端末に付けるので、
+# タブを閉じてもエージェントは終わらず、書き手も増えない（OneWriterPerPane）。失敗してもタブが出ないだけ。
+hc run --bg --rm --no-parent --no-notify --name "v-$name" --label view="$name" \
+  --label herdr.space=hr --label herdr.tab="$name" \
+  --cwd "${HR_CWD:-$PWD}" -- hc attach --observe "$name" >/dev/null || echo "hr: Herdr のタブを出せなかった" >&2
 if [ -t 0 ]; then attach "$name"; else echo "$name"; fi
