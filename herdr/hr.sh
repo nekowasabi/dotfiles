@@ -32,7 +32,19 @@ name="hr-$agent-$origin-$$"
 hc run --bg --rm --no-parent --name "$name" --label seat=hand --label origin="$origin" --label agent="$agent" \
   --cwd "${HR_CWD:-$PWD}" -- "$@" >/dev/null
 # Why: Keep the Herdr tab separate so closing it leaves the agent running.
+# While the view lives, a tab given to the agent itself (Herdr's Keep, from any Mac) is taken back:
+# terminal.park drops the pane and leaves the agent running.
+# shortcut: park needs the Herdr window open on this machine; without it the extra tab stays.
+# shellcheck disable=SC2016 # expanded by the view's own sh
+# park needs the address from the event: given a name it clears the labels and leaves the pane.
+view='hc events --terminal "$1" --json | while read -r event; do
+  case $event in *\"herdr.tab\"*\"terminal\":\"*)
+    t=${event##*\"terminal\":\"}
+    herdr-app do terminal.park --terminal "${t%%\"*}" ;;
+  esac
+done >/dev/null 2>&1 &
+exec hc attach "$1"'
 hc run --bg --rm --no-parent --no-notify --name "v-$name" --label view="$name" \
   --label herdr.space=hr --label herdr.tab="$name" \
-  --cwd "${HR_CWD:-$PWD}" -- hc attach "$name" >/dev/null || echo "hr: Herdr のタブを出せなかった" >&2
+  --cwd "${HR_CWD:-$PWD}" -- sh -c "$view" hr-view "$name" >/dev/null || echo "hr: Herdr のタブを出せなかった" >&2
 if [ -t 0 ]; then attach "$name"; else echo "$name"; fi
