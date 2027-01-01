@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Open the http(s) URL under a tmux mouse click in the default browser (macOS)."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+
+_URL = re.compile(r"https?://[!-~]+")
+_STOP = re.compile(r"[<>\"'`|]")
+
+
+def _cells(line: str) -> list[str]:
+    """One entry per terminal column; a wide character is followed by an empty cell."""
+    cells: list[str] = []
+    for ch in line:
+        if unicodedata.combining(ch) and cells:
+            continue
+        cells.append(ch)
+        if unicodedata.east_asian_width(ch) in "WF":
+            cells.append("")
+    return cells
+
+
+def _wrap_indent(row: list[str], following: list[str], width: int) -> int | None:
+    """Columns to skip in `following` when it continues `row`, or None when it does not."""
+    if len(row) >= width:
+        return 0
+    # shortcut: TUIs such as Claude Code wrap inside margins. Only a break right after
+    # a URL delimiter is joined; a mid-word break there looks the same as wrapped prose.
+    text = "".join(following)
+    token = text.split(maxsplit=1)[0] if text.strip() else ""
+    if not token.isascii() or not token or token.startswith(("http://", "https://")):
+        return None
+    if not re.search(r"https?://[!-~]*[/\-_=&?%#.]$", "".join(row)):
+        return None
+    # Why: a token that would have fitted on the row means the line break was deliberate
+    if len(row) + len(token) <= width - 4:
+        return None
+    return len(text) - len(text.lstrip())
+
+
+def url_at(lines: list[str], x: int, y: int, width: int) -> str | None:
+    rows = [_cells(line) for line in lines]
+    if not 0 <= y < len(rows) or x >= len(rows[y]):
+        return None
+    top = y
+    while top > 0 and _wrap_indent(rows[top - 1], rows[top], width) is not None:
+        top -= 1
+    cells: list[str] = []
+    pos = -1
+    skip: int | None = 0
+    for i in range(top, len(rows)):
+        if i > top:
+            skip = _wrap_indent(rows[i - 1], rows[i], width)
+        if skip is None:
+            break
+        if i == y:
+            if x < skip:
+                return None
+            pos = len(cells) + x - skip
+        cells += [c or " " for c in rows[i][skip:]]
+    for m in _URL.finditer("".join(cells)):
+        url = _STOP.split(m.group())[0].rstrip(".,;:!?*")
+        while url[-1] in ")]}" and url.count(url[-1]) > url.count("([{"[")]}".index(url[-1])]):
+            url = url[:-1].rstrip(".,;:!?*")
+        if m.start() <= pos < m.start() + len(url):
+            return url
+    return None
+
+
+def _just_opened(url: str) -> bool:
+    """True for the second release of a double click, which would open the URL twice."""
+    option = "@open_url_last"
+    last = subprocess.run(
+        ["tmux", "show-options", "-gqv", option], capture_output=True, encoding="utf-8", errors="replace"
+    ).stdout.rstrip("\n").split(" ", 1)
+    now = time.time()
+    if len(last) == 2 and last[1] == url and now - float(last[0]) < 1:
+        return True
+    subprocess.run(["tmux", "set-option", "-g", option, f"{now} {url}"], check=True)
+    return False
+
+
+def main() -> None:
+    pane, x, y, width = sys.argv[1], *map(int, sys.argv[2:5])
+    url = sys.argv[5] if len(sys.argv) > 5 else ""
+    if not url:
+        # Why: -M reads the copy-mode screen, so clicks also work while scrolled back
+        out = subprocess.run(
+            ["tmux", "capture-pane", "-M", "-p", "-t", pane],
+            capture_output=True, encoding="utf-8", errors="replace", check=True,
+        ).stdout
+        url = url_at(out.split("\n"), x, y, width) or ""
+    # Why: pane text is untrusted; never hand file:// or app schemes to open
+    if url.startswith(("http://", "https://")) and not _just_opened(url):
+        subprocess.run(["open", url], check=True)
+
+
+if __name__ == "__main__":
+    main()
